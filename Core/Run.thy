@@ -44,6 +44,52 @@ lemma transitions_length_markings:
   shows "length Ms = Suc (length ls)"
   using assms by (simp add: transitions_def)
 
+text \<open>The last marking \<open>last Ms\<close> of a sequence of transitions is \<open>Ms ! length ls\<close>, the one
+  after the last label of \<open>ls\<close>.\<close>
+
+lemma transitions_last:
+  assumes "transitions G ls Ms"
+  shows "last Ms = Ms ! length ls"
+proof -
+  have len: "length Ms = Suc (length ls)"
+    using assms by (rule transitions_length_markings)
+  then have "Ms \<noteq> []"
+    by auto
+  with len show ?thesis
+    by (simp add: last_conv_nth)
+qed
+
+text \<open>
+  A sequence of transitions with labels \<open>ls\<close> through markings \<open>Ms\<close> can be extended at the
+  end: if \<open>G \<turnstile> last Ms \<rightarrow>\<^bsub>l\<^esub> M'\<close>, then \<open>ls @ [l]\<close> and \<open>Ms @ [M']\<close> are again a sequence of
+  transitions.
+\<close>
+
+lemma transitions_snoc:
+  assumes "transitions G ls Ms" and "G \<turnstile> last Ms \<rightarrow>\<^bsub>l\<^esub> M'"
+  shows "transitions G (ls @ [l]) (Ms @ [M'])"
+proof -
+  have len: "length Ms = Suc (length ls)"
+    using assms(1) by (rule transitions_length_markings)
+  have last_nth: "last Ms = Ms ! length ls"
+    using assms(1) by (rule transitions_last)
+  have "G \<turnstile> (Ms @ [M']) ! i \<rightarrow>\<^bsub>(ls @ [l]) ! i\<^esub> (Ms @ [M']) ! Suc i"
+    if "i < length (ls @ [l])" for i
+  proof (cases "i < length ls")
+    case True
+    then show ?thesis
+      using assms(1) len by (simp add: transitions_def nth_append)
+  next
+    case False
+    with that have "i = length ls"
+      by simp
+    then show ?thesis
+      using assms(2) len last_nth by (simp add: nth_append)
+  qed
+  then show ?thesis
+    using len by (simp add: transitions_def)
+qed
+
 text \<open>We define a finite run as being bound by the size of a finite list. A sequence of labels
   \<open>ls\<close> and markings \<open>Ms\<close> is a finite run of the graph \<open>G\<close> if it is a valid transition
   sequence for \<open>G\<close> and the first marking \<open>Ms ! 0\<close> is the marking \<open>marking G\<close> of the graph.\<close>

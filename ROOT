@@ -14,6 +14,8 @@ session DCR = HOL +
     DCR_Graph
     Semantics
     Run
+    Acceptance
+    Reachable
     Prescribe_Medicine
     Prescribe_Medicine_With_Check
   document_files

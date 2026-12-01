@@ -22,7 +22,22 @@ reading it are kept in the appendix.
   `infinite_run`, with markings kept next to the labels, and the lemmas that
   the markings of a run are unique. Fig. 3(a) has a finite and an infinite
   example run.
-- Next: acceptance (Def. 4, last part).
+- Acceptance (Def. 4, last part) is formalised in `Core/Acceptance.thy`:
+  `accepting_finite_run` and `accepting_infinite_run` each require a run of the
+  graph plus the paper's condition. `accepting_finite_run_iff_last` proves the
+  paper's remark (a finite run is accepting iff its last marking has no
+  included pending response), using `transitions_last` and
+  `transitions_pending_stays`. Fig. 3(a) has an accepting finite run and a
+  non-accepting infinite run.
+- Reachable markings are defined in `Core/Reachable.thy`: `reachable G M` iff
+  `M` is the last marking of a finite run of `G` (the paper has no separate
+  definition). `reachable_initial`, `reachable_step` and `reachable_invariant`
+  are the tools for proving statements about all reachable markings.
+- Fig. 4 is checked in `Examples/Prescribe_Medicine.thy`:
+  `reachable_prescribe_medicine` shows that exactly the 8 markings of the
+  figure are reachable, and a further lemma that exactly 2 of them have no
+  included pending response.
+- Next: the check of Fig. 5.
 
 The design decisions referred to as D1–D17 are in [DESIGN.md](DESIGN.md).
 
@@ -141,8 +156,8 @@ Runs (D10), as in Def. 4:
 | basic properties, used throughout | `step_deterministic`, `step_executed_mono`, `step_pending_resolved` (done) | same |
 | "finite state if the graph is finite" | `finite_markings`: finitely many markings when the type `'event` is finite (done) | same |
 | Def. 4: runs | `transitions`, `finite_run` (lists), `infinite_run` (sequences indexed by `nat`); `transitions_length_markings`; `transitions_Cons` for checking concrete runs; `finite_run_unique`, `infinite_run_unique` (done) | `Core/Run.thy` |
-| Def. 4: accepting runs | acceptance for finite runs (literal; see §5, point 1) and for infinite runs | `Core/Acceptance.thy` |
-| remark after Def. 4: for finite runs, accepting = no included pending response at the end | a lemma | same |
+| Def. 4: accepting runs | `accepting_finite_run` (literal; see §5, point 1) and `accepting_infinite_run`, each a run plus the paper's condition (done) | `Core/Acceptance.thy` |
+| remark after Def. 4: for finite runs, accepting = no included pending response at the end | `accepting_finite_run_iff_last`, with `transitions_last` and `transitions_pending_stays` (done) | same |
 | Def. 5: distributed DCR graph `(G, Roles, P, as)` | a record with the underlying graph as a field, `graph :: ('event, 'action) dcr_graph`, plus roles, principals and the role assignment, split into a principal–role and an action–role relation (§5, point 2). Alternatively a record extension of `dcr_graph`; decided when Def. 5 is formalised (see §8) | `Core/Distributed.thy` |
 | Def. 5: transitions `(e, (p, a, r))`, runs, acceptance | the distributed transition relation; acceptance taken from the underlying graph | same |
 
