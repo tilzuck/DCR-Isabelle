@@ -301,6 +301,11 @@ document/   LaTeX of the session document (D17)
   [EPTCS69] model is the record `dcr_graph` with markings `marking`. Names of
   later models are chosen when they arrive.
 - **Type variables are words:** `'event`, `'action` (not `'e`, `'a`).
+- **Every lemma is explained.** Each lemma is preceded by a `text` that says in
+  natural language what it states. A text before a group of closely related
+  lemmas may cover them together when their statements are evident from it.
+  The text names the objects it talks about, e.g. "the labels `ls`", "the first
+  marking `Ms ! 0`", so that the words can be matched with the formula.
 - **Theory text stays lean.** No references to these design decisions
   (D-numbers) in the theories; they live in `docs/`. No lemmas whose only
   purpose is a trivial faithfulness check (e.g. "records are exactly
